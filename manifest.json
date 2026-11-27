@@ -1,26 +1,71 @@
 {
+"id": "/",
 "name": "SiPiket - OSIS & MPK MAN 19 Jakarta",
 "short_name": "SiPiket",
 "description": "Aplikasi Absensi Anti-Curang & Laporan Piket Harian Pengurus OSIS & MPK MAN 19 Jakarta.",
-"start_url": "./index.html",
-"scope": "./",
+"lang": "id",
+"dir": "ltr",
+"start_url": "/",
+"scope": "/",
 "display": "standalone",
+"display_override": ["standalone", "minimal-ui"],
 "orientation": "portrait",
 "background_color": "#4eb0a5",
 "theme_color": "#4eb0a5",
+"prefer_related_applications": false,
 "categories": ["education", "productivity"],
+"launch_handler": {
+"client_mode": "focus-existing"
+},
 "icons": [
 {
-"src": "./icon.svg",
+"src": "/icon-192.png",
 "sizes": "192x192",
-"type": "image/svg+xml",
+"type": "image/png",
 "purpose": "any"
 },
 {
-"src": "./icon.svg",
+"src": "/icon-512.png",
 "sizes": "512x512",
-"type": "image/svg+xml",
-"purpose": "any maskable"
+"type": "image/png",
+"purpose": "any"
+},
+{
+"src": "/icon-512.png",
+"sizes": "512x512",
+"type": "image/png",
+"purpose": "maskable"
+}
+],
+"screenshots": [
+{
+"src": "/screenshot-mobile.png",
+"sizes": "540x960",
+"type": "image/png",
+"form_factor": "narrow",
+"label": "Tampilan Mobile SiPiket MAN 19 Jakarta"
+},
+{
+"src": "/screenshot-desktop.png",
+"sizes": "1280x720",
+"type": "image/png",
+"form_factor": "wide",
+"label": "Dashboard & Panel Rekap SiPiket MAN 19 Jakarta"
+}
+],
+"shortcuts": [
+{
+"name": "Absen Kamera Langsung",
+"short_name": "Absen Piket",
+"description": "Buka form absensi kamera langsung dan GPS",
+"url": "/",
+"icons": [
+{
+"src": "/icon-192.png",
+"sizes": "192x192",
+"type": "image/png"
+}
+]
 }
 ]
 }
