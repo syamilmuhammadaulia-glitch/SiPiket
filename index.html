@@ -1,0 +1,2944 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>SiPiket - Absensi &amp; Laporan Piket OSIS MAN 19 Jakarta</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --teal-primary: #4eb0a5;
+      --teal-dark: #3b968c;
+      --cyan-mid: #5695a7;
+      --blue-end: #4f799e;
+      --indigo-accent: #4c528a;
+      --indigo-light: #eef0fa;
+      --bg-canvas: #f4f7f9;
+      --surface-white: #ffffff;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --border-soft: #e2e8f0;
+      --success-bg: #dcfce7;
+      --success-text: #15803d;
+      --danger-bg: #fee2e2;
+      --danger-text: #b91c1c;
+      --warning-bg: #fef3c7;
+      --warning-text: #b45309;
+      --shadow-card: 0 8px 24px rgba(32, 68, 84, 0.08);
+      --shadow-float: 0 10px 30px rgba(78, 176, 165, 0.35);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --transition-smooth: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-main);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    body.app-logged-in {
+      padding-bottom: 92px;
+    }
+
+    @media (min-width: 768px) {
+      body.app-logged-in {
+        padding-bottom: 36px;
+      }
+    }
+
+    /* =========================================================================
+       LOGIN SCREEN (SESUAI REFERENSI GAMBAR #2 - SOFT TEAL-TO-CYAN GRADIENT)
+       ========================================================================= */
+    .login-screen {
+      min-height: 100vh;
+      background: linear-gradient(155deg, var(--teal-primary) 0%, var(--cyan-mid) 52%, var(--blue-end) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      color: #ffffff;
+    }
+
+    .login-card-container {
+      width: 100%;
+      max-width: 420px;
+      animation: fadeSlideIn 0.32s ease;
+    }
+
+    .login-brand-header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .login-logo-circle {
+      width: 68px;
+      height: 68px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.2);
+      border: 1.5px solid rgba(255, 255, 255, 0.38);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 14px;
+      box-shadow: 0 12px 28px rgba(32, 68, 84, 0.16);
+    }
+
+    .login-brand-header h1 {
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+    }
+
+    .login-brand-header p {
+      font-size: 0.85rem;
+      opacity: 0.92;
+      font-weight: 500;
+    }
+
+    .login-form-group {
+      margin-bottom: 16px;
+      position: relative;
+    }
+
+    .login-label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: rgba(255, 255, 255, 0.96);
+    }
+
+    .login-input {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 600;
+      transition: var(--transition-smooth);
+    }
+
+    .login-input::placeholder {
+      color: rgba(255, 255, 255, 0.75);
+      font-weight: 500;
+    }
+
+    .login-input:focus {
+      outline: none;
+      background: rgba(255, 255, 255, 0.32);
+      border-color: #ffffff;
+      box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.16);
+    }
+
+    .login-input option {
+      color: #1e293b;
+      background: #ffffff;
+    }
+
+    /* Autocomplete Suggestion Box for Login Name */
+    .name-suggestions-dropdown {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      margin-top: 6px;
+      background: #ffffff;
+      color: #1e293b;
+      border-radius: 14px;
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.24);
+      max-height: 210px;
+      overflow-y: auto;
+      z-index: 60;
+      display: none;
+      border: 1px solid var(--border-soft);
+    }
+
+    .name-suggestions-dropdown.open {
+      display: block;
+    }
+
+    .suggestion-row {
+      padding: 10px 14px;
+      border-bottom: 1px solid #f1f5f9;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .suggestion-row:last-child {
+      border-bottom: none;
+    }
+
+    .suggestion-row:hover {
+      background: #eef6f5;
+    }
+
+    .login-submit-btn {
+      width: 100%;
+      padding: 14px 20px;
+      border-radius: 14px;
+      border: none;
+      background: #ffffff;
+      color: var(--blue-end);
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 8px;
+      box-shadow: 0 10px 24px rgba(30, 41, 59, 0.18);
+      transition: var(--transition-smooth);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .login-submit-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 28px rgba(30, 41, 59, 0.24);
+    }
+
+    .login-submit-btn:active {
+      transform: scale(0.98);
+    }
+
+    .login-helper-note {
+      margin-top: 18px;
+      text-align: center;
+      font-size: 0.76rem;
+      color: rgba(255, 255, 255, 0.86);
+      line-height: 1.5;
+    }
+
+    /* =========================================================================
+       APP SHELL & TOP HEADER
+       ========================================================================= */
+    .top-navbar {
+      background: linear-gradient(135deg, var(--teal-primary) 0%, var(--cyan-mid) 55%, var(--blue-end) 100%);
+      color: #ffffff;
+      padding: 18px 20px 26px;
+      border-bottom-left-radius: 28px;
+      border-bottom-right-radius: 28px;
+      box-shadow: 0 10px 28px rgba(79, 121, 158, 0.22);
+      position: relative;
+      z-index: 20;
+    }
+
+    @media (min-width: 768px) {
+      .top-navbar {
+        border-radius: 0;
+        padding: 15px 32px;
+        position: sticky;
+        top: 0;
+      }
+    }
+
+    .nav-container {
+      max-width: 1140px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      cursor: pointer;
+    }
+
+    .brand-icon-box {
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-title h1 {
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .brand-title span {
+      font-size: 0.74rem;
+      opacity: 0.9;
+      display: block;
+      font-weight: 500;
+    }
+
+    .desktop-nav-links {
+      display: none;
+      align-items: center;
+      gap: 8px;
+    }
+
+    @media (min-width: 768px) {
+      .desktop-nav-links {
+        display: flex;
+      }
+    }
+
+    .desk-nav-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: rgba(255, 255, 255, 0.9);
+      padding: 8px 15px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition-smooth);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .desk-nav-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+    }
+
+    .desk-nav-btn.active {
+      background: #ffffff;
+      color: var(--blue-end);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    }
+
+    .desk-nav-btn.cta-piket {
+      background: var(--indigo-accent);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .desk-nav-btn.cta-piket:hover {
+      background: #3d4273;
+      transform: translateY(-1px);
+    }
+
+    .header-right-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .live-clock-pill {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .btn-logout-pill {
+      background: rgba(15, 23, 42, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      color: #ffffff;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition-smooth);
+      white-space: nowrap;
+    }
+
+    .btn-logout-pill:hover {
+      background: rgba(239, 68, 68, 0.85);
+      border-color: transparent;
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #a7f3d0;
+      box-shadow: 0 0 0 0 rgba(167, 243, 208, 0.7);
+      animation: pulseAnim 1.8s infinite;
+    }
+
+    @keyframes pulseAnim {
+      0% { box-shadow: 0 0 0 0 rgba(167, 243, 208, 0.7); }
+      70% { box-shadow: 0 0 0 7px rgba(167, 243, 208, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(167, 243, 208, 0); }
+    }
+
+    /* Main Content Container */
+    .main-wrapper {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 18px 16px;
+    }
+
+    @media (min-width: 768px) {
+      .main-wrapper {
+        padding: 26px 32px;
+      }
+    }
+
+    .view-section {
+      display: none;
+      animation: fadeSlideIn 0.28s ease;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards & Banners */
+    .card {
+      background: var(--surface-white);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-card);
+      border: 1px solid rgba(226, 232, 240, 0.75);
+      transition: var(--transition-smooth);
+    }
+
+    .indigo-banner {
+      background: linear-gradient(135deg, #4c528a 0%, #5c63a4 100%);
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 20px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: 0 10px 24px rgba(76, 82, 138, 0.22);
+      margin-bottom: 20px;
+    }
+
+    .indigo-banner h2 {
+      font-size: 1.06rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .indigo-banner p {
+      font-size: 0.82rem;
+      opacity: 0.92;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .section-link {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--teal-primary);
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    /* Quick Action Grid (Adapts 3 cols for Anggota, 4 cols for BPH MPK) */
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .quick-grid.four-cols {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .quick-item {
+      background: var(--surface-white);
+      border-radius: 16px;
+      padding: 14px 8px;
+      text-align: center;
+      box-shadow: 0 4px 14px rgba(32, 68, 84, 0.05);
+      border: 1px solid var(--border-soft);
+      cursor: pointer;
+      transition: var(--transition-smooth);
+    }
+
+    .quick-item:hover {
+      transform: translateY(-3px);
+      border-color: var(--teal-primary);
+    }
+
+    .quick-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      margin: 0 auto 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+    }
+
+    .quick-icon.teal {
+      background: rgba(78, 176, 165, 0.14);
+      color: var(--teal-dark);
+    }
+
+    .quick-icon.indigo {
+      background: rgba(76, 82, 138, 0.13);
+      color: var(--indigo-accent);
+    }
+
+    .quick-icon.blue {
+      background: rgba(79, 121, 158, 0.14);
+      color: var(--blue-end);
+    }
+
+    .quick-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.25;
+    }
+
+    /* Highlight Cards */
+    .highlight-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    @media (min-width: 640px) {
+      .highlight-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .highlight-card {
+      background: var(--surface-white);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-card);
+      position: relative;
+      overflow: hidden;
+      border-top: 4px solid var(--teal-primary);
+    }
+
+    .highlight-card.indigo-top {
+      border-top-color: var(--indigo-accent);
+    }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    .badge-success {
+      background: var(--success-bg);
+      color: var(--success-text);
+    }
+
+    .badge-danger {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+    }
+
+    .badge-warning {
+      background: var(--warning-bg);
+      color: var(--warning-text);
+    }
+
+    .badge-info {
+      background: var(--indigo-light);
+      color: var(--indigo-accent);
+    }
+
+    /* Form Controls */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    @media (min-width: 860px) {
+      .form-grid {
+        grid-template-columns: 1.15fr 0.85fr;
+        align-items: start;
+      }
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-soft);
+      background: #f8fafc;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.91rem;
+      font-weight: 500;
+      transition: var(--transition-smooth);
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--teal-primary);
+      background: #ffffff;
+      box-shadow: 0 0 0 4px rgba(78, 176, 165, 0.16);
+    }
+
+    .form-control[readonly] {
+      background: #eef4f3;
+      color: #1e293b;
+      font-weight: 700;
+      border-color: rgba(78, 176, 165, 0.45);
+      cursor: default;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: 13px;
+      border: none;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition-smooth);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--teal-primary) 0%, var(--blue-end) 100%);
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(78, 176, 165, 0.28);
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.05);
+      transform: translateY(-1px);
+    }
+
+    .btn-indigo {
+      background: var(--indigo-accent);
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(76, 82, 138, 0.24);
+    }
+
+    .btn-indigo:hover {
+      background: #3e4375;
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--text-main);
+      border: 1.5px solid var(--border-soft);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--teal-primary);
+      color: var(--teal-dark);
+      background: #f8fafc;
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 0.78rem;
+      border-radius: 9px;
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    /* Live Camera Box & Fallback State */
+    .camera-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #0f172a;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .camera-wrapper video,
+    .camera-wrapper img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .camera-fallback-box {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.92);
+      color: #ffffff;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      z-index: 10;
+    }
+
+    .camera-fallback-box.active {
+      display: flex;
+    }
+
+    .camera-overlay-guide {
+      position: absolute;
+      inset: 14px;
+      border: 1.5px dashed rgba(255, 255, 255, 0.55);
+      border-radius: 12px;
+      pointer-events: none;
+    }
+
+    .camera-badge-live {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: rgba(15, 23, 42, 0.72);
+      color: #ffffff;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      backdrop-filter: blur(4px);
+      z-index: 5;
+    }
+
+    .rec-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #ef4444;
+    }
+
+    /* History Cards */
+    .log-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 768px) {
+      .log-list.two-col {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .log-card {
+      background: var(--surface-white);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 4px 16px rgba(32, 68, 84, 0.06);
+      border: 1px solid var(--border-soft);
+      transition: var(--transition-smooth);
+    }
+
+    .log-card:hover {
+      border-color: var(--teal-primary);
+    }
+
+    /* Admin Desktop Table vs Mobile Cards */
+    .admin-table-wrap {
+      display: none;
+      overflow-x: auto;
+      background: #ffffff;
+      border-radius: 18px;
+      box-shadow: var(--shadow-card);
+      border: 1px solid var(--border-soft);
+    }
+
+    @media (min-width: 900px) {
+      .admin-table-wrap {
+        display: block;
+      }
+      .admin-mobile-cards {
+        display: none;
+      }
+    }
+
+    table.piket-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+
+    table.piket-table th {
+      background: #f1f5f9;
+      color: #334155;
+      font-weight: 700;
+      text-align: left;
+      padding: 13px 14px;
+      border-bottom: 1px solid var(--border-soft);
+      white-space: nowrap;
+    }
+
+    table.piket-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: top;
+    }
+
+    table.piket-table tr:hover td {
+      background: #f8fafc;
+    }
+
+    /* Mobile Bottom Navigation Bar */
+    .mobile-bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 70px;
+      background: #ffffff;
+      border-top-left-radius: 22px;
+      border-top-right-radius: 22px;
+      box-shadow: 0 -6px 24px rgba(30, 41, 59, 0.09);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 0 8px;
+      z-index: 50;
+    }
+
+    @media (min-width: 768px) {
+      .mobile-bottom-nav {
+        display: none;
+      }
+    }
+
+    .mob-nav-item {
+      flex: 1;
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: #94a3b8;
+      font-family: inherit;
+      font-size: 0.68rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 6px 0;
+      transition: var(--transition-smooth);
+    }
+
+    .mob-nav-item.active {
+      color: var(--indigo-accent);
+    }
+
+    .mob-center-fab-wrap {
+      position: relative;
+      top: -18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .mob-center-fab {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--teal-primary) 0%, var(--blue-end) 100%);
+      color: #ffffff;
+      border: 4px solid #ffffff;
+      box-shadow: var(--shadow-float);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: var(--transition-smooth);
+    }
+
+    .mob-center-fab:active {
+      transform: scale(0.92);
+    }
+
+    .mob-fab-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--teal-dark);
+      margin-top: 2px;
+    }
+
+    /* Role Visibility Helper (BPH MPK Only) */
+    .bph-only {
+      display: none !important;
+    }
+
+    body.role-bph-mpk .bph-only-flex {
+      display: inline-flex !important;
+    }
+
+    body.role-bph-mpk .bph-only-mob {
+      display: flex !important;
+    }
+
+    body.role-bph-mpk .bph-only-block {
+      display: block !important;
+    }
+
+    /* Custom Modal & Toast (Zero browser alert/confirm) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.62);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #ffffff;
+      border-radius: 22px;
+      max-width: 480px;
+      width: 100%;
+      padding: 22px;
+      box-shadow: 0 24px 48px rgba(15, 23, 42, 0.25);
+      animation: fadeSlideIn 0.22s ease;
+    }
+
+    .toast-container {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      left: 18px;
+      max-width: 400px;
+      margin-left: auto;
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast-item {
+      pointer-events: auto;
+      background: #1e293b;
+      color: #ffffff;
+      padding: 13px 16px;
+      border-radius: 14px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-left: 4px solid var(--teal-primary);
+      animation: fadeSlideIn 0.2s ease;
+    }
+
+    .toast-item.error {
+      border-left-color: #ef4444;
+    }
+
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2.5px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+      display: inline-block;
+    }
+
+    .spinner.dark {
+      border-color: rgba(78, 176, 165, 0.25);
+      border-top-color: var(--teal-primary);
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .stat-box {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+      border: 1px solid var(--border-soft);
+    }
+
+    .stat-num {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--indigo-accent);
+      line-height: 1.2;
+    }
+
+    .stat-lbl {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- ========================================================================= -->
+  <!-- HALAMAN 0: LOGIN PENGURUS OSIS / MPK (AUTO-SAVED DI PERANGKAT)            -->
+  <!-- ========================================================================= -->
+  <section id="loginScreen" class="login-screen">
+    <div class="login-card-container">
+      <div class="login-brand-header">
+        <div class="login-logo-circle">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            <path d="m9 12 2 2 4-4"></path>
+          </svg>
+        </div>
+        <h1>SiPiket</h1>
+        <p>OSIS &amp; MPK MAN 19 Jakarta &bull; Periode 2026/2027</p>
+      </div>
+
+      <form id="loginForm" onsubmit="event.preventDefault(); handleMemberLogin();">
+        <div class="login-form-group">
+          <label class="login-label" for="loginNamaInput">Nama Lengkap Pengurus</label>
+          <input
+            type="text"
+            id="loginNamaInput"
+            class="login-input"
+            placeholder="Ketik / pilih nama lengkap anda..."
+            autocomplete="off"
+            oninput="handleLoginNameInput()"
+            onfocus="handleLoginNameInput()"
+            required
+          >
+          <div id="nameSuggestionsBox" class="name-suggestions-dropdown"></div>
+        </div>
+
+        <div class="login-form-group">
+          <label class="login-label" for="loginKelasSelect">Kelas</label>
+          <select id="loginKelasSelect" class="login-input" required>
+            <option value="">-- Pilih Kelas --</option>
+            <option value="X-A">X-A</option>
+            <option value="X-B">X-B</option>
+            <option value="X-C">X-C</option>
+            <option value="X-D">X-D</option>
+            <option value="X-E">X-E</option>
+            <option value="X-F">X-F</option>
+            <option value="X-G">X-G</option>
+            <option value="X-H">X-H</option>
+            <option value="XI-A">XI-A</option>
+            <option value="XI-B">XI-B</option>
+            <option value="XI-C">XI-C</option>
+            <option value="XI-D">XI-D</option>
+            <option value="XI-E">XI-E</option>
+            <option value="XI-F">XI-F</option>
+            <option value="XI-G">XI-G</option>
+            <option value="XI-H">XI-H</option>
+          </select>
+        </div>
+
+        <div class="login-form-group">
+          <label class="login-label" for="loginTelpInput">Nomor Telepon / WhatsApp</label>
+          <input
+            type="tel"
+            id="loginTelpInput"
+            class="login-input"
+            placeholder="Contoh: 0812xxxxxxxx"
+            required
+          >
+        </div>
+
+        <button type="submit" id="btnLoginSubmit" class="login-submit-btn">
+          Masuk ke SiPiket
+        </button>
+      </form>
+
+      <p class="login-helper-note">
+        Sesi akan tersimpan otomatis di perangkat ini sehingga Anda tidak perlu login ulang pada piket berikutnya.
+      </p>
+    </div>
+  </section>
+
+  <!-- ========================================================================= -->
+  <!-- MAIN APPLICATION SHELL (TAMPIL SETELAH LOGIN BERHASIL)                    -->
+  <!-- ========================================================================= -->
+  <div id="mainAppShell" style="display:none;">
+
+    <!-- Top Header / Navigation -->
+    <header class="top-navbar">
+      <div class="nav-container">
+        <div class="brand-logo" onclick="switchView('beranda')">
+          <div class="brand-icon-box">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              <path d="m9 12 2 2 4-4"></path>
+            </svg>
+          </div>
+          <div class="brand-title">
+            <h1>SiPiket</h1>
+            <span id="headerSchoolName">MAN 19 Jakarta</span>
+          </div>
+        </div>
+
+        <!-- Desktop Navigation -->
+        <nav class="desktop-nav-links">
+          <button type="button" class="desk-nav-btn active" data-nav="beranda" onclick="switchView('beranda')">Beranda</button>
+          <button type="button" class="desk-nav-btn cta-piket" data-nav="absen" onclick="switchView('absen')">+ Absen Piket</button>
+          <button type="button" class="desk-nav-btn" data-nav="riwayat" onclick="switchView('riwayat')">Riwayat Piket</button>
+          <!-- Menu Panel Admin HANYA tampil untuk BPH MPK -->
+          <button type="button" class="desk-nav-btn bph-only bph-only-flex" data-nav="admin" onclick="switchView('admin')">Panel Admin</button>
+        </nav>
+
+        <div class="header-right-actions">
+          <div class="live-clock-pill">
+            <span class="pulse-dot"></span>
+            <span id="liveClockText">--:--:-- WIB</span>
+          </div>
+          <button type="button" class="btn-logout-pill" onclick="openLogoutModal()" title="Keluar / Ganti Akun">
+            Keluar
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-wrapper">
+
+      <!-- ========================================================= -->
+      <!-- VIEW 1: BERANDA                                           -->
+      <!-- ========================================================= -->
+      <section id="view-beranda" class="view-section active">
+        <!-- Indigo Banner Card with Logged-in Identity -->
+        <div class="indigo-banner">
+          <div>
+            <h2 id="bannerGreetingTitle">Halo, Pengurus!</h2>
+            <p id="bannerUserRoleText">Memuat identitas kepengurusan...</p>
+          </div>
+          <button type="button" class="btn btn-sm" style="background:#ffffff;color:#4c528a;white-space:nowrap;" onclick="switchView('absen')">
+            Mulai Piket
+          </button>
+        </div>
+
+        <!-- Quick Menu Grid (3 tombol untuk Anggota, 4 tombol untuk BPH MPK) -->
+        <div class="section-header">
+          <span class="section-title">Menu Utama SiPiket</span>
+          <span id="todayDateBadge" style="font-size:0.78rem;font-weight:700;color:var(--teal-dark);">Hari Ini</span>
+        </div>
+        <div id="homeQuickGrid" class="quick-grid">
+          <div class="quick-item" onclick="switchView('absen')">
+            <div class="quick-icon teal">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+            </div>
+            <div class="quick-label">Absen Kamera</div>
+          </div>
+          <div class="quick-item" onclick="refreshGpsLocation(true)">
+            <div class="quick-icon blue">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+            </div>
+            <div class="quick-label">Cek GPS</div>
+          </div>
+          <div class="quick-item" onclick="switchView('riwayat')">
+            <div class="quick-icon teal">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+            </div>
+            <div class="quick-label">Riwayat Hari Ini</div>
+          </div>
+          <!-- Kartu Panel Admin HANYA muncul jika role BPH_MPK -->
+          <div class="quick-item bph-only bph-only-block" onclick="switchView('admin')">
+            <div class="quick-icon indigo">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+            </div>
+            <div class="quick-label">Panel Admin</div>
+          </div>
+        </div>
+
+        <!-- Highlight Cards (GPS Status & Daily Summary) -->
+        <div class="highlight-grid">
+          <div class="highlight-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <span style="font-size:0.86rem;font-weight:800;color:var(--teal-dark);">Validasi Lokasi GPS</span>
+              <span id="homeGpsBadge" class="badge-pill badge-warning">Mendeteksi...</span>
+            </div>
+            <p id="homeGpsDetail" style="font-size:0.8rem;color:var(--text-muted);margin-bottom:12px;">
+              Mengunci titik koordinat perangkat untuk memverifikasi jarak ke area sekolah.
+            </p>
+            <button type="button" class="btn btn-outline btn-sm" onclick="refreshGpsLocation(true)">
+              Perbarui Titik GPS
+            </button>
+          </div>
+
+          <div class="highlight-card indigo-top">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <span style="font-size:0.86rem;font-weight:800;color:var(--indigo-accent);">Kehadiran Piket Hari Ini</span>
+              <span id="homeTodayCountBadge" class="badge-pill badge-info">0 Pengurus</span>
+            </div>
+            <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:12px;">
+              Pantau petugas yang sudah hadir dan kondisi ruang OSIS secara real-time.
+            </p>
+            <button type="button" class="btn btn-indigo btn-sm" onclick="switchView('riwayat')">
+              Lihat Daftar Hadir
+            </button>
+          </div>
+        </div>
+
+        <!-- Recent Today Logs Preview -->
+        <div class="section-header">
+          <span class="section-title">Laporan Piket Terbaru</span>
+          <button type="button" class="section-link" onclick="switchView('riwayat')">Lihat Semua &rarr;</button>
+        </div>
+        <div id="homeRecentLogs" class="log-list two-col">
+          <!-- Diisi dinamis dari backend (kosong di HTML statis) -->
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 2: FORM ABSEN PIKET (AUTO-FILL BIODATA + LIVE CAMERA) -->
+      <!-- ========================================================= -->
+      <section id="view-absen" class="view-section">
+        <div class="section-header">
+          <span class="section-title" style="font-size:1.15rem;">Form Absensi &amp; Laporan Piket</span>
+          <span class="badge-pill badge-info">Anti-Curang Aktif</span>
+        </div>
+
+        <form id="formAbsenPiket" onsubmit="event.preventDefault(); handleSubmitPiket();">
+          <div class="form-grid">
+            <!-- Kolom Kiri: Kamera Langsung & GPS -->
+            <div class="card">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap;">
+                <span style="font-size:0.92rem;font-weight:800;">1. Foto Bukti Kamera Langsung</span>
+                <div style="display:flex;gap:6px;">
+                  <button type="button" class="btn btn-outline btn-sm" onclick="startLiveCamera(true)">
+                    Muat Ulang Kamera
+                  </button>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="toggleCameraFacing()">
+                    Balik Kamera
+                  </button>
+                </div>
+              </div>
+              <p style="font-size:0.78rem;color:var(--text-muted);margin-bottom:12px;">
+                Wajib menggunakan kamera langsung (tidak mendukung unggah foto lama dari galeri).
+              </p>
+
+              <!-- Live Video / Captured Preview (NO <input type="file">) -->
+              <div class="camera-wrapper">
+                <video id="cameraVideo" autoplay playsinline muted></video>
+                <img id="capturedPhotoPreview" alt="Hasil Foto Piket" style="display:none;">
+                <div class="camera-overlay-guide"></div>
+                <div class="camera-badge-live" id="cameraStatusLabel">
+                  <span class="rec-dot"></span>
+                  <span>MENYIAPKAN KAMERA...</span>
+                </div>
+
+                <!-- Fallback box jika izin kamera belum aktif / error -->
+                <div id="cameraFallbackBox" class="camera-fallback-box">
+                  <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#4eb0a5" stroke-width="2" style="margin-bottom:10px;">
+                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                    <circle cx="12" cy="13" r="4"></circle>
+                  </svg>
+                  <strong style="font-size:0.92rem;margin-bottom:6px;">Akses Kamera Diperlukan</strong>
+                  <p id="cameraFallbackMsg" style="font-size:0.78rem;color:#cbd5e1;margin-bottom:14px;max-width:290px;">
+                    Klik tombol di bawah untuk mengizinkan browser mengakses kamera perangkat Anda.
+                  </p>
+                  <button type="button" class="btn btn-primary btn-sm" onclick="startLiveCamera(true)">
+                    Aktifkan Kamera Sekarang
+                  </button>
+                </div>
+              </div>
+              <canvas id="photoCanvas" style="display:none;"></canvas>
+
+              <div style="display:flex;gap:10px;margin-top:12px;">
+                <button type="button" id="btnCapturePhoto" class="btn btn-primary btn-block" onclick="captureLivePhoto()">
+                  Ambil Foto Bukti
+                </button>
+                <button type="button" id="btnRetakePhoto" class="btn btn-outline btn-block" style="display:none;" onclick="retakeLivePhoto()">
+                  Foto Ulang
+                </button>
+              </div>
+
+              <!-- Validasi Lokasi GPS -->
+              <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border-soft);">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                  <span style="font-size:0.92rem;font-weight:800;">2. Validasi Titik GPS Real-Time</span>
+                  <span id="formGpsStatusBadge" class="badge-pill badge-warning">Mencari GPS...</span>
+                </div>
+                <div style="background:#f8fafc;border:1px solid var(--border-soft);border-radius:12px;padding:12px;font-size:0.8rem;">
+                  <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+                    <span style="color:var(--text-muted);">Koordinat Terkunci:</span>
+                    <strong id="formCoordsText">- , -</strong>
+                  </div>
+                  <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+                    <span style="color:var(--text-muted);">Jarak dari Sekolah:</span>
+                    <strong id="formDistanceText">- meter</strong>
+                  </div>
+                  <div style="display:flex;justify-content:space-between;">
+                    <span style="color:var(--text-muted);">Batas Radius Sekolah:</span>
+                    <strong id="formMaxRadiusText">150 meter</strong>
+                  </div>
+                </div>
+                <button type="button" class="btn btn-outline btn-sm" style="margin-top:10px;" onclick="refreshGpsLocation(true)">
+                  Kunci Ulang Koordinat GPS
+                </button>
+              </div>
+            </div>
+
+            <!-- Kolom Kanan: Identitas Pengurus (Auto-Fill dari Sesi Login) & Laporan Situasi -->
+            <div class="card">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+                <span style="font-size:0.92rem;font-weight:800;">3. Identitas &amp; Laporan Harian</span>
+                <span class="badge-pill badge-success">Auto-Fill Aktif</span>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="inputWaktuDisplay">Stempel Waktu Sistem (Otomatis)</label>
+                <input type="text" id="inputWaktuDisplay" class="form-control" readonly value="Mengikuti Waktu Server WIB">
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="inputNamaPengurus">Nama Lengkap Pengurus</label>
+                <input type="text" id="inputNamaPengurus" class="form-control" readonly required>
+              </div>
+
+              <div style="display:grid;grid-template-columns:0.85fr 1.15fr;gap:10px;">
+                <div class="form-group">
+                  <label class="form-label" for="inputKelas">Kelas</label>
+                  <input type="text" id="inputKelas" class="form-control" readonly required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="inputSekbid">Jabatan / Sekbid / Komisi</label>
+                  <input type="text" id="inputSekbid" class="form-control" readonly required>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="inputLaporanSituasi">Laporan Situasi Ruang OSIS &amp; Inventaris *</label>
+                <textarea id="inputLaporanSituasi" class="form-control" rows="4" required placeholder="Tuliskan sendiri kondisi ruang OSIS, tamu yang datang, status barang inventaris, atau kendala harian..."></textarea>
+              </div>
+
+              <button type="submit" id="btnSubmitPiket" class="btn btn-primary btn-block" style="padding:14px;font-size:0.96rem;">
+                Kirim Absensi &amp; Laporan Piket
+              </button>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 3: RIWAYAT PIKET (FILTER BACKEND & LAZY LOAD)        -->
+      <!-- ========================================================= -->
+      <section id="view-riwayat" class="view-section">
+        <div class="section-header">
+          <span class="section-title" style="font-size:1.15rem;">Riwayat Kehadiran Piket</span>
+          <button type="button" class="btn btn-outline btn-sm" onclick="reloadPublicLogs(false)">Muat Ulang</button>
+        </div>
+
+        <div class="card" style="margin-bottom:16px;padding:14px;">
+          <div style="display:grid;grid-template-columns:1fr;gap:10px;">
+            <input type="text" id="publicSearchInput" class="form-control" placeholder="Cari nama pengurus, kelas, atau catatan..." oninput="debouncedPublicFilter()">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+              <select id="publicSekbidSelect" class="form-control" onchange="reloadPublicLogs(false)">
+                <option value="">Semua Jabatan / Sekbid / Komisi</option>
+              </select>
+              <input type="date" id="publicDateInput" class="form-control" onchange="reloadPublicLogs(false)">
+            </div>
+          </div>
+        </div>
+
+        <div id="publicLogList" class="log-list two-col">
+          <!-- Render dinamis via JS -->
+        </div>
+
+        <div id="publicLoadMoreWrap" style="text-align:center;margin-top:18px;display:none;">
+          <button type="button" id="btnPublicLoadMore" class="btn btn-outline" onclick="loadMorePublicLogs()">
+            Muat Lebih Banyak
+          </button>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 4: PANEL ADMIN & REKAP DATA (KHUSUS BPH MPK)         -->
+      <!-- ========================================================= -->
+      <section id="view-admin" class="view-section">
+        <div class="section-header" style="flex-wrap:wrap;gap:10px;">
+          <div>
+            <span class="section-title" style="font-size:1.15rem;">Panel Admin BPH MPK &amp; Rekap Data</span>
+            <p style="font-size:0.8rem;color:var(--text-muted);">Verifikasi foto bukti kamera, titik Google Maps, pengaturan radius, dan ekspor laporan CSV/Excel.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="openSettingsModal()">Atur Lokasi Sekolah</button>
+            <button type="button" id="btnExportCsv" class="btn btn-primary btn-sm" onclick="handleExportCsv()">Unduh CSV / Excel</button>
+          </div>
+        </div>
+
+        <!-- Admin KPI Stats -->
+        <div class="stat-row">
+          <div class="stat-box">
+            <div class="stat-num" id="adminStatToday">0</div>
+            <div class="stat-lbl">Hadir Hari Ini</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" style="color:#15803d;" id="adminStatInArea">0</div>
+            <div class="stat-lbl">Dalam Area Sekolah</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" style="color:#b91c1c;" id="adminStatOutArea">0</div>
+            <div class="stat-lbl">Di Luar Area</div>
+          </div>
+        </div>
+
+        <!-- Admin Filter Bar -->
+        <div class="card" style="margin-bottom:16px;padding:14px;">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(170px, 1fr));gap:10px;">
+            <input type="text" id="adminSearchInput" class="form-control" placeholder="Cari nama / ID piket..." oninput="debouncedAdminFilter()">
+            <input type="date" id="adminDateInput" class="form-control" onchange="reloadAdminLogs()">
+            <select id="adminSekbidSelect" class="form-control" onchange="reloadAdminLogs()">
+              <option value="">Semua Jabatan / Sekbid / Komisi</option>
+            </select>
+            <select id="adminStatusLokasiSelect" class="form-control" onchange="reloadAdminLogs()">
+              <option value="">Semua Status Lokasi</option>
+              <option value="Dalam Area Sekolah">Dalam Area Sekolah</option>
+              <option value="Di Luar Area Sekolah">Di Luar Area Sekolah</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Desktop Table -->
+        <div class="admin-table-wrap">
+          <table class="piket-table">
+            <thead>
+              <tr>
+                <th>ID &amp; Waktu Server</th>
+                <th>Pengurus &amp; Jabatan</th>
+                <th>Validasi GPS</th>
+                <th>Laporan Situasi &amp; Inventaris</th>
+                <th>Bukti &amp; Peta</th>
+              </tr>
+            </thead>
+            <tbody id="adminTableBody">
+              <!-- Diisi dinamis via JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Mobile Cards for Admin -->
+        <div id="adminMobileCards" class="admin-mobile-cards log-list">
+          <!-- Diisi dinamis via JS -->
+        </div>
+
+        <div id="adminLoadMoreWrap" style="text-align:center;margin-top:18px;display:none;">
+          <button type="button" id="btnAdminLoadMore" class="btn btn-outline" onclick="loadMoreAdminLogs()">
+            Muat Lebih Banyak Data
+          </button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Mobile Bottom Navigation Bar -->
+    <nav class="mobile-bottom-nav">
+      <button type="button" class="mob-nav-item active" data-nav="beranda" onclick="switchView('beranda')">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+        <span>Beranda</span>
+      </button>
+      <button type="button" class="mob-nav-item" data-nav="riwayat" onclick="switchView('riwayat')">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+        <span>Riwayat</span>
+      </button>
+
+      <div class="mob-center-fab-wrap">
+        <button type="button" class="mob-center-fab" onclick="switchView('absen')" aria-label="Absen Piket">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        </button>
+        <span class="mob-fab-label">Absen Piket</span>
+      </div>
+
+      <button type="button" class="mob-nav-item" onclick="refreshGpsLocation(true)">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+        <span>Cek GPS</span>
+      </button>
+
+      <!-- Tab Admin di Mobile HANYA tampil untuk BPH MPK -->
+      <button type="button" class="mob-nav-item bph-only bph-only-mob" data-nav="admin" onclick="switchView('admin')">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+        <span>Admin</span>
+      </button>
+    </nav>
+
+  </div>
+
+  <!-- Custom Modal: Konfirmasi Keluar / Ganti Akun (Pengganti confirm() browser) -->
+  <div id="logoutModal" class="modal-backdrop" onclick="closeLogoutModal(event)">
+    <div class="modal-card" onclick="event.stopPropagation()" style="max-width:390px;text-align:center;">
+      <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:8px;">Keluar dari Akun SiPiket?</h3>
+      <p style="font-size:0.83rem;color:var(--text-muted);margin-bottom:18px;">
+        Jika Anda keluar, Anda perlu memasukkan kembali Nama Lengkap, Kelas, dan Nomor Telepon saat ingin menggunakan SiPiket di perangkat ini.
+      </p>
+      <div style="display:flex;gap:10px;">
+        <button type="button" class="btn btn-outline btn-block" onclick="closeLogoutModal()">Batal</button>
+        <button type="button" class="btn btn-indigo btn-block" onclick="confirmLogoutSession()">Ya, Keluar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Modal: Photo Proof Preview -->
+  <div id="photoModal" class="modal-backdrop" onclick="closePhotoModal(event)">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3 id="photoModalTitle" style="font-size:1rem;font-weight:800;">Foto Bukti Piket</h3>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closePhotoModal()">Tutup</button>
+      </div>
+      <div style="background:#0f172a;border-radius:14px;overflow:hidden;margin-bottom:12px;min-height:220px;display:flex;align-items:center;justify-content:center;">
+        <img id="photoModalImg" src="" alt="Bukti Foto" style="width:100%;max-height:360px;object-fit:contain;display:block;">
+      </div>
+      <p id="photoModalMeta" style="font-size:0.8rem;color:var(--text-muted);margin-bottom:12px;"></p>
+      <a id="photoModalDriveLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-block">
+        Buka File Asli di Google Drive
+      </a>
+    </div>
+  </div>
+
+  <!-- Custom Modal: School Location Settings (BPH MPK Admin) -->
+  <div id="settingsModal" class="modal-backdrop" onclick="closeSettingsModal(event)">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <h3 style="font-size:1rem;font-weight:800;">Pengaturan Titik Lokasi Sekolah</h3>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeSettingsModal()">Tutup</button>
+      </div>
+      <form onsubmit="event.preventDefault(); saveSchoolSettings();">
+        <div class="form-group">
+          <label class="form-label">Nama Sekolah / Madrasah</label>
+          <input type="text" id="setNamaSekolah" class="form-control" required>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div class="form-group">
+            <label class="form-label">Latitude Sekolah</label>
+            <input type="text" id="setLatSekolah" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Longitude Sekolah</label>
+            <input type="text" id="setLngSekolah" class="form-control" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Radius Maksimal (Meter)</label>
+          <input type="number" id="setRadiusMaksimal" class="form-control" min="10" max="5000" required>
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:12px;">
+          <button type="button" class="btn btn-outline btn-sm btn-block" onclick="useCurrentGpsForSchool()">
+            Gunakan Lokasi Saya Saat Ini
+          </button>
+        </div>
+        <button type="submit" id="btnSaveSettings" class="btn btn-primary btn-block">
+          Simpan Pengaturan Lokasi
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * KONFIGURASI URL BACKEND GOOGLE APPS SCRIPT (UNTUK HOSTING GITHUB PAGES)
+     * Tempelkan URL Web App dari Google Apps Script (berakhiran /exec) di bawah ini.
+     * =========================================================================
+     */
+    var GAS_WEB_APP_URL = 'PASTE_URL_WEB_APP_GAS_ANDA_DI_SINI';
+
+    /**
+     * =========================================================================
+     * CLIENT-SIDE STATE, PERSISTENT AUTO-LOGIN & SAFE PREVIEW MODE
+     * =========================================================================
+     */
+    var STORAGE_SESSION_KEY = 'sipiket_man19_user_session_v1';
+
+    var appState = {
+      currentUser: null,
+      config: {
+        namaSekolah: 'MAN 19 Jakarta',
+        latSekolah: -6.230395045847191,
+        lngSekolah: 106.7474053345162,
+        radiusMaksimal: 150
+      },
+      pengurusList: [],
+      gps: {
+        lat: null,
+        lng: null,
+        distance: null,
+        inArea: false
+      },
+      camera: {
+        stream: null,
+        facingMode: 'user',
+        capturedBase64: ''
+      },
+      publicLogs: {
+        items: [],
+        page: 1,
+        limit: 8,
+        hasMore: false
+      },
+      admin: {
+        items: [],
+        page: 1,
+        limit: 12,
+        hasMore: false
+      }
+    };
+
+    var publicDebounceTimer = null;
+    var adminDebounceTimer = null;
+
+    function isExternalGasApiReady() {
+      return (
+        typeof GAS_WEB_APP_URL === 'string' &&
+        GAS_WEB_APP_URL.indexOf('https://script.google.com/') === 0
+      );
+    }
+
+    /**
+     * Bridge komunikasi universal:
+     * 1. Jika GAS_WEB_APP_URL sudah diisi (untuk GitHub Pages), kirim via fetch() POST (text/plain bebas CORS preflight).
+     * 2. Jika dibuka langsung di Google Apps Script, gunakan google.script.run.
+     * 3. Jika dibuka di Gemini Canvas Preview, jalankan mode simulasi aman tanpa ReferenceError.
+     */
+    function callBackendApi(action, payload, onSuccess, onError) {
+      if (isExternalGasApiReady()) {
+        fetch(GAS_WEB_APP_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'text/plain;charset=utf-8'
+          },
+          body: JSON.stringify({
+            action: action,
+            payload: payload || {}
+          }),
+          redirect: 'follow'
+        })
+          .then(function(response) {
+            if (!response.ok) {
+              throw new Error('HTTP Status ' + response.status);
+            }
+            return response.json();
+          })
+          .then(function(data) {
+            if (onSuccess) onSuccess(data);
+          })
+          .catch(function(err) {
+            if (onError) onError(err);
+          });
+        return;
+      }
+
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        var runner = google.script.run
+          .withSuccessHandler(function(res) {
+            if (onSuccess) onSuccess(res);
+          })
+          .withFailureHandler(function(err) {
+            if (onError) onError(err);
+          });
+
+        if (action === 'getInitialData') {
+          runner.getInitialData();
+        } else if (action === 'loginPengurus') {
+          runner.loginPengurus(payload.nama, payload.kelas, payload.telp);
+        } else if (action === 'submitPiketAttendance') {
+          runner.submitPiketAttendance(payload);
+        } else if (action === 'getPiketLogs') {
+          runner.getPiketLogs(payload);
+        } else if (action === 'updateSchoolSettings') {
+          runner.updateSchoolSettings(payload.sessionUser, payload.newSettings);
+        } else if (action === 'exportPiketCsv') {
+          runner.exportPiketCsv(payload.sessionUser, payload.params);
+        }
+        return;
+      }
+
+      // Mode Preview Aman (Gemini Canvas)
+      if (onSuccess) {
+        onSuccess({ __previewMode: true });
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      startLiveClock();
+      loadInitialAppData();
+      restoreSavedUserSession();
+    });
+
+    // Tutup dropdown autocomplete nama jika klik di luar
+    document.addEventListener('click', function(e) {
+      var box = document.getElementById('nameSuggestionsBox');
+      var input = document.getElementById('loginNamaInput');
+      if (box && input && e.target !== input && !box.contains(e.target)) {
+        box.classList.remove('open');
+      }
+    });
+
+    /**
+     * =========================================================================
+     * SISTEM LOGIN & AUTO-LOGIN PERANGKAT (LOCALSTORAGE)
+     * =========================================================================
+     */
+    function restoreSavedUserSession() {
+      try {
+        var raw = localStorage.getItem(STORAGE_SESSION_KEY);
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && parsed.nama && parsed.kelas && parsed.jabatan) {
+            applyAuthenticatedSession(parsed, false);
+            return;
+          }
+        }
+      } catch (e) {
+        // Abaikan error storage jika mode private
+      }
+      showLoginScreen();
+    }
+
+    function showLoginScreen() {
+      document.body.classList.remove('app-logged-in', 'role-bph-mpk');
+      document.getElementById('loginScreen').style.display = 'flex';
+      document.getElementById('mainAppShell').style.display = 'none';
+      stopLiveCamera();
+    }
+
+    function applyAuthenticatedSession(user, saveToDevice) {
+      appState.currentUser = {
+        idAnggota: String(user.idAnggota || '').trim(),
+        nama: String(user.nama || '').trim(),
+        kelas: String(user.kelas || '').trim(),
+        jabatan: String(user.jabatan || '').trim(),
+        roleAkses: String(user.roleAkses || 'ANGGOTA').trim().toUpperCase()
+      };
+
+      if (saveToDevice) {
+        try {
+          localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(appState.currentUser));
+        } catch (e) {}
+      }
+
+      // Terapkan kelas role di body (BPH_MPK membuka akses Panel Admin, ANGGOTA menyembunyikannya)
+      document.body.classList.add('app-logged-in');
+      var isBphMpk = appState.currentUser.roleAkses === 'BPH_MPK';
+      var quickGrid = document.getElementById('homeQuickGrid');
+
+      if (isBphMpk) {
+        document.body.classList.add('role-bph-mpk');
+        if (quickGrid) quickGrid.classList.add('four-cols');
+      } else {
+        document.body.classList.remove('role-bph-mpk');
+        if (quickGrid) quickGrid.classList.remove('four-cols');
+      }
+
+      // Tampilkan shell utama
+      document.getElementById('loginScreen').style.display = 'none';
+      document.getElementById('mainAppShell').style.display = 'block';
+
+      // Auto-fill identitas di Banner Beranda & Form Absen Piket
+      document.getElementById('bannerGreetingTitle').textContent = 'Halo, ' + appState.currentUser.nama + '!';
+      document.getElementById('bannerUserRoleText').textContent =
+        appState.currentUser.kelas + ' • ' + appState.currentUser.jabatan +
+        (isBphMpk ? ' (Akses Panel Admin BPH MPK)' : '');
+
+      fillFormIdentityFromSession();
+      refreshGpsLocation(false);
+      reloadPublicLogs(true);
+    }
+
+    function fillFormIdentityFromSession() {
+      if (!appState.currentUser) return;
+      var elNama = document.getElementById('inputNamaPengurus');
+      var elKelas = document.getElementById('inputKelas');
+      var elSekbid = document.getElementById('inputSekbid');
+      if (elNama) elNama.value = appState.currentUser.nama;
+      if (elKelas) elKelas.value = appState.currentUser.kelas;
+      if (elSekbid) elSekbid.value = appState.currentUser.jabatan;
+    }
+
+    /**
+     * Autocomplete Nama Pengurus pada Layar Login (memudahkan pengisian tanpa typo)
+     */
+    function handleLoginNameInput() {
+      var input = document.getElementById('loginNamaInput');
+      var box = document.getElementById('nameSuggestionsBox');
+      if (!input || !box) return;
+
+      var query = String(input.value || '').trim().toLowerCase();
+      if (!appState.pengurusList || appState.pengurusList.length === 0) {
+        box.classList.remove('open');
+        return;
+      }
+
+      var matches = [];
+      for (var i = 0; i < appState.pengurusList.length; i++) {
+        var p = appState.pengurusList[i];
+        if (!query || p.nama.toLowerCase().indexOf(query) !== -1) {
+          matches.push(p);
+          if (matches.length >= 8) break;
+        }
+      }
+
+      if (matches.length === 0) {
+        box.classList.remove('open');
+        return;
+      }
+
+      var html = '';
+      for (var j = 0; j < matches.length; j++) {
+        var item = matches[j];
+        html += '<div class="suggestion-row" onclick="selectLoginNameSuggestion(\'' + escapeAttr(item.nama) + '\', \'' + escapeAttr(item.kelas) + '\')">';
+        html += '  <div style="font-weight:700;font-size:0.86rem;color:#1e293b;">' + escapeHtml(item.nama) + '</div>';
+        html += '  <div style="font-size:0.74rem;color:#64748b;">' + escapeHtml(item.kelas) + ' &bull; ' + escapeHtml(item.jabatan) + '</div>';
+        html += '</div>';
+      }
+      box.innerHTML = html;
+      box.classList.add('open');
+    }
+
+    function selectLoginNameSuggestion(nama, kelas) {
+      document.getElementById('loginNamaInput').value = nama;
+      var kelasSelect = document.getElementById('loginKelasSelect');
+      if (kelasSelect && kelas) {
+        kelasSelect.value = kelas;
+      }
+      document.getElementById('nameSuggestionsBox').classList.remove('open');
+      document.getElementById('loginTelpInput').focus();
+    }
+
+    /**
+     * Proses Login Validasi 3 Parameter (Nama, Kelas, No. Telp) ke Spreadsheet
+     */
+    function handleMemberLogin() {
+      var nama = String(document.getElementById('loginNamaInput').value || '').trim();
+      var kelas = String(document.getElementById('loginKelasSelect').value || '').trim();
+      var telp = String(document.getElementById('loginTelpInput').value || '').trim();
+
+      if (!nama || !kelas || !telp) {
+        showToast('Lengkapi Nama Lengkap, Kelas, dan Nomor Telepon.', true);
+        return;
+      }
+
+      var btn = document.getElementById('btnLoginSubmit');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner dark"></span><span>Memverifikasi Biodata...</span>';
+
+      callBackendApi(
+        'loginPengurus',
+        { nama: nama, kelas: kelas, telp: telp },
+        function(res) {
+          btn.disabled = false;
+          btn.textContent = 'Masuk ke SiPiket';
+
+          if (res && res.__previewMode) {
+            var demoRole = nama.toLowerCase().indexOf('medina') !== -1 ? 'BPH_MPK' : 'ANGGOTA';
+            applyAuthenticatedSession({
+              idAnggota: 'PREVIEW-01',
+              nama: nama,
+              kelas: kelas,
+              jabatan: demoRole === 'BPH_MPK' ? 'Ketua Umum MPK' : 'Pengurus OSIS MAN 19 Jakarta',
+              roleAkses: demoRole
+            }, true);
+            showToast('Mode Preview: Login berhasil! (Isi GAS_WEB_APP_URL untuk koneksi Spreadsheet)', false);
+            return;
+          }
+
+          if (res && res.success && res.user) {
+            showToast(res.message || 'Login berhasil!', false);
+            applyAuthenticatedSession(res.user, true);
+          } else {
+            showToast((res && res.message) || 'Validasi gagal. Periksa Nama, Kelas, dan No. HP.', true);
+          }
+        },
+        function(err) {
+          btn.disabled = false;
+          btn.textContent = 'Masuk ke SiPiket';
+          showToast('Gagal menghubungi server: ' + err.message, true);
+        }
+      );
+    }
+
+    function openLogoutModal() {
+      document.getElementById('logoutModal').classList.add('open');
+    }
+
+    function closeLogoutModal(e) {
+      if (!e || e.target.id === 'logoutModal') {
+        document.getElementById('logoutModal').classList.remove('open');
+      }
+    }
+
+    function confirmLogoutSession() {
+      closeLogoutModal();
+      try {
+        localStorage.removeItem(STORAGE_SESSION_KEY);
+      } catch (e) {}
+      appState.currentUser = null;
+      document.getElementById('loginForm').reset();
+      showLoginScreen();
+      showToast('Anda telah keluar dari akun SiPiket.', false);
+    }
+
+    /**
+     * Jam Digital Live WIB
+     */
+    function startLiveClock() {
+      function updateTick() {
+        var now = new Date();
+        var hh = ('0' + now.getHours()).slice(-2);
+        var mm = ('0' + now.getMinutes()).slice(-2);
+        var ss = ('0' + now.getSeconds()).slice(-2);
+        var timeStr = hh + ':' + mm + ':' + ss + ' WIB';
+        var elClock = document.getElementById('liveClockText');
+        if (elClock) elClock.textContent = timeStr;
+
+        var elInputWaktu = document.getElementById('inputWaktuDisplay');
+        if (elInputWaktu) {
+          var dd = ('0' + now.getDate()).slice(-2);
+          var mo = ('0' + (now.getMonth() + 1)).slice(-2);
+          var yyyy = now.getFullYear();
+          elInputWaktu.value = dd + '/' + mo + '/' + yyyy + ' ' + timeStr + ' (Terkunci Server)';
+        }
+      }
+      updateTick();
+      setInterval(updateTick, 1000);
+    }
+
+    /**
+     * Custom Toast Notification (Pengganti alert() browser)
+     */
+    function showToast(message, isError) {
+      var container = document.getElementById('toastContainer');
+      if (!container) return;
+      var toast = document.createElement('div');
+      toast.className = 'toast-item' + (isError ? ' error' : '');
+      toast.textContent = String(message);
+      container.appendChild(toast);
+
+      setTimeout(function() {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-6px)';
+        setTimeout(function() {
+          if (toast.parentNode) toast.parentNode.removeChild(toast);
+        }, 250);
+      }, 3600);
+    }
+
+    /**
+     * Navigasi antar halaman (Beranda, Absen, Riwayat, Admin)
+     */
+    function switchView(viewName) {
+      // Proteksi role: selain BPH_MPK tidak boleh membuka view admin
+      if (viewName === 'admin' && (!appState.currentUser || appState.currentUser.roleAkses !== 'BPH_MPK')) {
+        showToast('Panel Admin hanya dapat diakses oleh BPH MPK.', true);
+        viewName = 'beranda';
+      }
+
+      var sections = document.querySelectorAll('.view-section');
+      for (var i = 0; i < sections.length; i++) {
+        sections[i].classList.remove('active');
+      }
+      var target = document.getElementById('view-' + viewName);
+      if (target) {
+        target.classList.add('active');
+      }
+
+      var navBtns = document.querySelectorAll('[data-nav]');
+      for (var j = 0; j < navBtns.length; j++) {
+        if (navBtns[j].getAttribute('data-nav') === viewName) {
+          navBtns[j].classList.add('active');
+        } else {
+          navBtns[j].classList.remove('active');
+        }
+      }
+
+      if (viewName === 'absen') {
+        fillFormIdentityFromSession();
+        startLiveCamera(false);
+        refreshGpsLocation(false);
+      } else {
+        stopLiveCamera();
+      }
+
+      if (viewName === 'riwayat' && appState.publicLogs.items.length === 0) {
+        reloadPublicLogs(false);
+      }
+
+      if (viewName === 'admin') {
+        reloadAdminLogs();
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /**
+     * Memuat konfigurasi sekolah & daftar pengurus aktif dari server
+     */
+    function loadInitialAppData() {
+      callBackendApi(
+        'getInitialData',
+        {},
+        function(res) {
+          if (res && res.__previewMode) {
+            renderPublicLogsUI([]);
+            renderHomeRecentLogs([]);
+            return;
+          }
+
+          if (res && res.success) {
+            appState.config = res.config;
+            appState.pengurusList = res.pengurusList || [];
+
+            document.getElementById('headerSchoolName').textContent = appState.config.namaSekolah;
+            document.getElementById('todayDateBadge').textContent = res.todayDateDisplay || 'Hari Ini';
+            document.getElementById('formMaxRadiusText').textContent = appState.config.radiusMaksimal + ' meter';
+
+            populateJabatanFilters();
+            recalculateGpsStatus();
+
+            // Sinkronkan ulang role jika sesi sudah tersimpan di HP
+            if (appState.currentUser) {
+              syncSavedSessionWithMasterList();
+            }
+          }
+        },
+        function(err) {
+          showToast('Koneksi server bermasalah: ' + err.message, true);
+        }
+      );
+    }
+
+    function syncSavedSessionWithMasterList() {
+      if (!appState.currentUser || !appState.pengurusList.length) return;
+      for (var i = 0; i < appState.pengurusList.length; i++) {
+        var p = appState.pengurusList[i];
+        if (p.idAnggota === appState.currentUser.idAnggota) {
+          appState.currentUser.nama = p.nama;
+          appState.currentUser.kelas = p.kelas;
+          appState.currentUser.jabatan = p.jabatan;
+          appState.currentUser.roleAkses = p.roleAkses;
+          applyAuthenticatedSession(appState.currentUser, true);
+          break;
+        }
+      }
+    }
+
+    function populateJabatanFilters() {
+      var jabatanSet = {};
+      for (var i = 0; i < appState.pengurusList.length; i++) {
+        var jb = appState.pengurusList[i].jabatan;
+        if (jb) jabatanSet[jb] = true;
+      }
+      var keys = Object.keys(jabatanSet).sort();
+
+      var optHtml = '<option value="">Semua Jabatan / Sekbid / Komisi</option>';
+      for (var k = 0; k < keys.length; k++) {
+        optHtml += '<option value="' + escapeHtml(keys[k]) + '">' + escapeHtml(keys[k]) + '</option>';
+      }
+
+      var filterPublic = document.getElementById('publicSekbidSelect');
+      var filterAdmin = document.getElementById('adminSekbidSelect');
+      if (filterPublic) filterPublic.innerHTML = optHtml;
+      if (filterAdmin) filterAdmin.innerHTML = optHtml;
+    }
+
+    /**
+     * =========================================================================
+     * VALIDASI LOKASI GPS REAL-TIME (GEOLOCATION + HAVERSINE)
+     * =========================================================================
+     */
+    function refreshGpsLocation(notifyUser) {
+      if (!navigator.geolocation) {
+        showToast('Browser tidak mendukung Geolocation GPS.', true);
+        return;
+      }
+
+      if (notifyUser) {
+        showToast('Mengunci titik koordinat GPS...', false);
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        function(pos) {
+          appState.gps.lat = pos.coords.latitude;
+          appState.gps.lng = pos.coords.longitude;
+          recalculateGpsStatus();
+          if (notifyUser) {
+            showToast('Titik koordinat GPS berhasil diperbarui!', false);
+          }
+        },
+        function(err) {
+          var msg = 'Gagal mengakses GPS. Pastikan izin lokasi diaktifkan.';
+          if (err && err.code === 1) msg = 'Izin lokasi ditolak oleh browser.';
+          if (notifyUser) showToast(msg, true);
+          updateGpsBadgesError(msg);
+        },
+        {
+          enableHighAccuracy: true,
+          timeout: 12000,
+          maximumAge: 0
+        }
+      );
+    }
+
+    function recalculateGpsStatus() {
+      if (appState.gps.lat === null || appState.gps.lng === null) return;
+
+      var dist = Math.round(
+        computeHaversineClient(
+          appState.config.latSekolah,
+          appState.config.lngSekolah,
+          appState.gps.lat,
+          appState.gps.lng
+        )
+      );
+      var inArea = dist <= appState.config.radiusMaksimal;
+      appState.gps.distance = dist;
+      appState.gps.inArea = inArea;
+
+      var coordStr = appState.gps.lat.toFixed(6) + ', ' + appState.gps.lng.toFixed(6);
+      var distStr = dist + ' meter';
+
+      var homeBadge = document.getElementById('homeGpsBadge');
+      var homeDetail = document.getElementById('homeGpsDetail');
+      if (homeBadge && homeDetail) {
+        homeBadge.className = 'badge-pill ' + (inArea ? 'badge-success' : 'badge-danger');
+        homeBadge.textContent = inArea ? 'Dalam Area (' + distStr + ')' : 'Di Luar Area (' + distStr + ')';
+        homeDetail.textContent = 'Koordinat terkunci: ' + coordStr + ' (Batas maksimal ' + appState.config.radiusMaksimal + 'm).';
+      }
+
+      var formBadge = document.getElementById('formGpsStatusBadge');
+      var formCoords = document.getElementById('formCoordsText');
+      var formDist = document.getElementById('formDistanceText');
+      if (formBadge && formCoords && formDist) {
+        formBadge.className = 'badge-pill ' + (inArea ? 'badge-success' : 'badge-danger');
+        formBadge.textContent = inArea ? 'Dalam Area Sekolah' : 'Di Luar Area Sekolah';
+        formCoords.textContent = coordStr;
+        formDist.textContent = distStr;
+      }
+    }
+
+    function updateGpsBadgesError(msg) {
+      var homeBadge = document.getElementById('homeGpsBadge');
+      var formBadge = document.getElementById('formGpsStatusBadge');
+      if (homeBadge) {
+        homeBadge.className = 'badge-pill badge-danger';
+        homeBadge.textContent = 'GPS Nonaktif';
+      }
+      if (formBadge) {
+        formBadge.className = 'badge-pill badge-danger';
+        formBadge.textContent = 'GPS Gagal';
+      }
+      var homeDetail = document.getElementById('homeGpsDetail');
+      if (homeDetail) homeDetail.textContent = msg;
+    }
+
+    function computeHaversineClient(lat1, lon1, lat2, lon2) {
+      var R = 6371000;
+      var dLat = (lat2 - lat1) * Math.PI / 180;
+      var dLon = (lon2 - lon1) * Math.PI / 180;
+      var a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(lat1 * Math.PI / 180) *
+          Math.cos(lat2 * Math.PI / 180) *
+          Math.sin(dLon / 2) *
+          Math.sin(dLon / 2);
+      var c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return R * c;
+    }
+
+    /**
+     * =========================================================================
+     * LIVE CAMERA ANTI-CURANG DENGAN MULTI-TIER FALLBACK (HP & LAPTOP)
+     * =========================================================================
+     */
+    function startLiveCamera(forceRestart) {
+      if (appState.camera.capturedBase64 && !forceRestart) return;
+      stopLiveCamera();
+
+      var fallbackBox = document.getElementById('cameraFallbackBox');
+      var statusLabel = document.getElementById('cameraStatusLabel');
+
+      if (fallbackBox) fallbackBox.classList.remove('active');
+      if (statusLabel) {
+        statusLabel.innerHTML = '<span class="rec-dot"></span><span>MENYIAPKAN KAMERA...</span>';
+      }
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showCameraFallback('Browser atau konteks halaman saat ini tidak mendukung API kamera. Pastikan membuka lewat HTTPS / browser utama (Chrome/Safari).');
+        return;
+      }
+
+      // Tier 1: Kamera sesuai arah facingMode (user / environment) tanpa resolusi kaku
+      var primaryConstraints = {
+        video: {
+          facingMode: appState.camera.facingMode
+        },
+        audio: false
+      };
+
+      navigator.mediaDevices.getUserMedia(primaryConstraints)
+        .then(function(stream) {
+          attachStreamToVideo(stream);
+        })
+        .catch(function() {
+          // Tier 2 Fallback: Kamera default perangkat apa pun yang tersedia (mengatasi error kamera laptop/HP)
+          navigator.mediaDevices.getUserMedia({ video: true, audio: false })
+            .then(function(fallbackStream) {
+              attachStreamToVideo(fallbackStream);
+            })
+            .catch(function(err) {
+              var reason = 'Izin kamera ditolak atau sedang dipakai aplikasi lain.';
+              if (err && err.name === 'NotAllowedError') {
+                reason = 'Izin kamera diblokir browser. Klik ikon gembok/kamera di address bar lalu pilih Izinkan (Allow), kemudian klik Aktifkan Kamera Sekarang.';
+              } else if (err && err.name === 'NotFoundError') {
+                reason = 'Perangkat kamera tidak ditemukan pada HP/Laptop ini.';
+              } else if (err && err.message) {
+                reason = 'Kendala kamera: ' + err.message;
+              }
+              showCameraFallback(reason);
+              if (forceRestart) {
+                showToast(reason, true);
+              }
+            });
+        });
+    }
+
+    function attachStreamToVideo(stream) {
+      appState.camera.stream = stream;
+      var video = document.getElementById('cameraVideo');
+      var previewImg = document.getElementById('capturedPhotoPreview');
+      var fallbackBox = document.getElementById('cameraFallbackBox');
+      var statusLabel = document.getElementById('cameraStatusLabel');
+
+      if (fallbackBox) fallbackBox.classList.remove('active');
+      if (previewImg) previewImg.style.display = 'none';
+
+      if (video) {
+        video.setAttribute('playsinline', 'true');
+        video.setAttribute('autoplay', 'true');
+        video.muted = true;
+        video.srcObject = stream;
+        video.style.display = 'block';
+
+        var playPromise = video.play();
+        if (playPromise !== undefined) {
+          playPromise.catch(function() {
+            // Pada beberapa HP iOS, play() otomatis berjalan setelah loadedmetadata
+          });
+        }
+
+        video.onloadedmetadata = function() {
+          video.play();
+          if (statusLabel) {
+            statusLabel.innerHTML = '<span class="rec-dot"></span><span>LIVE CAMERA AKTIF</span>';
+          }
+        };
+      }
+    }
+
+    function showCameraFallback(message) {
+      var fallbackBox = document.getElementById('cameraFallbackBox');
+      var fallbackMsg = document.getElementById('cameraFallbackMsg');
+      var statusLabel = document.getElementById('cameraStatusLabel');
+      if (fallbackMsg) fallbackMsg.textContent = message;
+      if (fallbackBox) fallbackBox.classList.add('active');
+      if (statusLabel) {
+        statusLabel.innerHTML = '<span>KAMERA NONAKTIF</span>';
+      }
+    }
+
+    function stopLiveCamera() {
+      if (appState.camera.stream) {
+        var tracks = appState.camera.stream.getTracks();
+        for (var i = 0; i < tracks.length; i++) {
+          tracks[i].stop();
+        }
+        appState.camera.stream = null;
+      }
+    }
+
+    function toggleCameraFacing() {
+      appState.camera.facingMode = appState.camera.facingMode === 'user' ? 'environment' : 'user';
+      if (appState.camera.capturedBase64) {
+        retakeLivePhoto();
+      } else {
+        startLiveCamera(true);
+      }
+    }
+
+    function captureLivePhoto() {
+      var video = document.getElementById('cameraVideo');
+      var canvas = document.getElementById('photoCanvas');
+      var previewImg = document.getElementById('capturedPhotoPreview');
+
+      if (!video || !video.videoWidth || video.readyState < 2) {
+        showToast('Kamera belum siap menampilkan gambar. Klik Muat Ulang Kamera jika layar gelap.', true);
+        return;
+      }
+
+      var targetWidth = 760;
+      var ratio = video.videoHeight / video.videoWidth;
+      var targetHeight = Math.round(targetWidth * ratio);
+
+      canvas.width = targetWidth;
+      canvas.height = targetHeight;
+
+      var ctx = canvas.getContext('2d');
+      ctx.drawImage(video, 0, 0, targetWidth, targetHeight);
+
+      var now = new Date();
+      var stampText = 'SiPiket MAN 19 | ' + now.toLocaleString('id-ID') +
+        (appState.gps.lat !== null ? ' | GPS: ' + appState.gps.lat.toFixed(5) + ',' + appState.gps.lng.toFixed(5) : '');
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+      ctx.fillRect(0, targetHeight - 30, targetWidth, 30);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 13px sans-serif';
+      ctx.fillText(stampText, 12, targetHeight - 10);
+
+      var dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+      appState.camera.capturedBase64 = dataUrl;
+
+      previewImg.src = dataUrl;
+      previewImg.style.display = 'block';
+      video.style.display = 'none';
+      stopLiveCamera();
+
+      document.getElementById('btnCapturePhoto').style.display = 'none';
+      document.getElementById('btnRetakePhoto').style.display = 'inline-flex';
+      document.getElementById('cameraStatusLabel').innerHTML = '<span>FOTO TERKUNCI</span>';
+      showToast('Foto bukti berhasil diambil!', false);
+    }
+
+    function retakeLivePhoto() {
+      appState.camera.capturedBase64 = '';
+      document.getElementById('capturedPhotoPreview').style.display = 'none';
+      document.getElementById('btnCapturePhoto').style.display = 'inline-flex';
+      document.getElementById('btnRetakePhoto').style.display = 'none';
+      startLiveCamera(true);
+    }
+
+    /**
+     * =========================================================================
+     * SUBMIT ABSENSI & OPTIMISTIC UI
+     * =========================================================================
+     */
+    function handleSubmitPiket() {
+      var namaPengurus = String(document.getElementById('inputNamaPengurus').value || '').trim();
+      var kelas = String(document.getElementById('inputKelas').value || '').trim();
+      var sekbidKomisi = String(document.getElementById('inputSekbid').value || '').trim();
+      var laporanSituasi = String(document.getElementById('inputLaporanSituasi').value || '').trim();
+      var fotoBase64 = String(appState.camera.capturedBase64 || '');
+
+      if (!namaPengurus || !kelas || !sekbidKomisi) {
+        showToast('Data identitas belum lengkap. Silakan muat ulang sesi login.', true);
+        return;
+      }
+      if (!fotoBase64) {
+        showToast('Ambil foto bukti melalui kamera langsung terlebih dahulu!', true);
+        return;
+      }
+      if (appState.gps.lat === null || appState.gps.lng === null) {
+        showToast('Koordinat GPS belum terkunci. Klik tombol Kunci Ulang Koordinat GPS.', true);
+        refreshGpsLocation(true);
+        return;
+      }
+
+      var payload = {
+        namaPengurus: namaPengurus,
+        kelas: kelas,
+        sekbidKomisi: sekbidKomisi,
+        latitude: Number(appState.gps.lat),
+        longitude: Number(appState.gps.lng),
+        laporanSituasi: laporanSituasi,
+        fotoBase64: fotoBase64
+      };
+
+      var btnSubmit = document.getElementById('btnSubmitPiket');
+      btnSubmit.disabled = true;
+      btnSubmit.innerHTML = '<span class="spinner"></span><span>Menyimpan Absensi &amp; Foto...</span>';
+
+      callBackendApi(
+        'submitPiketAttendance',
+        payload,
+        function(res) {
+          btnSubmit.disabled = false;
+          btnSubmit.textContent = 'Kirim Absensi & Laporan Piket';
+
+          if (res && res.__previewMode) {
+            showToast('Mode Preview: Validasi form, kamera, dan GPS berjalan normal!', false);
+            return;
+          }
+
+          if (res && res.success) {
+            showToast(res.message || 'Absensi piket berhasil disimpan!', false);
+
+            // Optimistic UI: langsung tambahkan kartu terbaru ke daftar tanpa refetch seluruh database
+            if (res.record) {
+              appState.publicLogs.items.unshift(res.record);
+              renderPublicLogsUI(appState.publicLogs.items);
+              renderHomeRecentLogs(appState.publicLogs.items.slice(0, 4));
+              updateTodayCountBadge(appState.publicLogs.items.length);
+            }
+
+            document.getElementById('inputLaporanSituasi').value = '';
+            fillFormIdentityFromSession();
+            retakeLivePhoto();
+            switchView('beranda');
+          } else {
+            showToast((res && res.message) || 'Gagal menyimpan absensi.', true);
+          }
+        },
+        function(err) {
+          btnSubmit.disabled = false;
+          btnSubmit.textContent = 'Kirim Absensi & Laporan Piket';
+          showToast('Terjadi kesalahan server: ' + err.message, true);
+        }
+      );
+    }
+
+    /**
+     * =========================================================================
+     * RIWAYAT PIKET PUBLIK (BACKEND FILTERING + LAZY LOADING PAGINATION)
+     * =========================================================================
+     */
+    function debouncedPublicFilter() {
+      clearTimeout(publicDebounceTimer);
+      publicDebounceTimer = setTimeout(function() {
+        reloadPublicLogs(false);
+      }, 380);
+    }
+
+    function reloadPublicLogs(todayOnlyDefault) {
+      appState.publicLogs.page = 1;
+      appState.publicLogs.items = [];
+      fetchPublicLogsPage(Boolean(todayOnlyDefault), false);
+    }
+
+    function loadMorePublicLogs() {
+      if (!appState.publicLogs.hasMore) return;
+      appState.publicLogs.page += 1;
+      fetchPublicLogsPage(false, true);
+    }
+
+    function fetchPublicLogsPage(todayOnly, appendMode) {
+      var searchVal = String(document.getElementById('publicSearchInput').value || '').trim();
+      var sekbidVal = String(document.getElementById('publicSekbidSelect').value || '').trim();
+      var dateVal = String(document.getElementById('publicDateInput').value || '').trim();
+
+      var params = {
+        page: appState.publicLogs.page,
+        limit: appState.publicLogs.limit,
+        search: searchVal,
+        sekbid: sekbidVal,
+        tanggal: dateVal,
+        todayOnly: todayOnly && !dateVal && !searchVal && !sekbidVal
+      };
+
+      var btnMore = document.getElementById('btnPublicLoadMore');
+      if (btnMore && appendMode) {
+        btnMore.disabled = true;
+        btnMore.textContent = 'Memuat...';
+      }
+
+      callBackendApi(
+        'getPiketLogs',
+        params,
+        function(res) {
+          if (btnMore) {
+            btnMore.disabled = false;
+            btnMore.textContent = 'Muat Lebih Banyak';
+          }
+          if (res && res.__previewMode) {
+            return;
+          }
+          if (res && res.success) {
+            var newItems = res.data || [];
+            if (appendMode) {
+              appState.publicLogs.items = appState.publicLogs.items.concat(newItems);
+            } else {
+              appState.publicLogs.items = newItems;
+            }
+            appState.publicLogs.hasMore = Boolean(res.pagination && res.pagination.hasMore);
+
+            renderPublicLogsUI(appState.publicLogs.items);
+            if (res.stats) {
+              updateTodayCountBadge(res.stats.totalHariIni || 0);
+            }
+            if (!appendMode && todayOnly) {
+              renderHomeRecentLogs(appState.publicLogs.items.slice(0, 4));
+            }
+
+            var moreWrap = document.getElementById('publicLoadMoreWrap');
+            if (moreWrap) {
+              moreWrap.style.display = appState.publicLogs.hasMore ? 'block' : 'none';
+            }
+          }
+        },
+        function(err) {
+          if (btnMore) {
+            btnMore.disabled = false;
+            btnMore.textContent = 'Muat Lebih Banyak';
+          }
+          showToast('Gagal memuat riwayat: ' + err.message, true);
+        }
+      );
+    }
+
+    function updateTodayCountBadge(count) {
+      var badge = document.getElementById('homeTodayCountBadge');
+      if (badge) {
+        badge.textContent = count + ' Pengurus';
+      }
+    }
+
+    /**
+     * Render kartu riwayat menggunakan String Concatenation klasik (Anti Nested Template Literal)
+     */
+    function buildLogCardHtml(item) {
+      var inArea = item.statusLokasi === 'Dalam Area Sekolah';
+      var badgeClass = inArea ? 'badge-success' : 'badge-danger';
+      var mapsUrl = 'https://maps.google.com/?q=' + encodeURIComponent(item.latitude + ',' + item.longitude);
+
+      var html = '';
+      html += '<div class="log-card">';
+      html += '  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px;">';
+      html += '    <div>';
+      html += '      <div style="font-weight:800;font-size:0.95rem;color:#1e293b;">' + escapeHtml(item.namaPengurus) + '</div>';
+      html += '      <div style="font-size:0.77rem;color:#64748b;">' + escapeHtml(item.kelas) + ' &bull; ' + escapeHtml(item.sekbidKomisi) + '</div>';
+      html += '    </div>';
+      html += '    <span class="badge-pill ' + badgeClass + '">' + escapeHtml(item.statusLokasi) + '</span>';
+      html += '  </div>';
+      html += '  <p style="font-size:0.83rem;color:#334155;background:#f8fafc;padding:10px;border-radius:10px;margin-bottom:10px;">' + escapeHtml(item.laporanSituasi) + '</p>';
+      html += '  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:0.75rem;color:#64748b;">';
+      html += '    <span>' + escapeHtml(item.waktuServer) + ' (' + escapeHtml(item.jarakMeter) + 'm)</span>';
+      html += '    <div style="display:flex;gap:6px;">';
+      html += '      <button type="button" class="btn btn-outline btn-sm" onclick="openPhotoModal(\'' + escapeAttr(item.namaPengurus) + '\', \'' + escapeAttr(item.waktuServer) + '\', \'' + escapeAttr(item.linkFotoDrive) + '\')">Foto Bukti</button>';
+      html += '      <a href="' + mapsUrl + '" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm" style="text-decoration:none;">Maps</a>';
+      html += '    </div>';
+      html += '  </div>';
+      html += '</div>';
+      return html;
+    }
+
+    function renderPublicLogsUI(items) {
+      var container = document.getElementById('publicLogList');
+      if (!container) return;
+
+      if (!items || items.length === 0) {
+        container.innerHTML =
+          '<div class="card" style="grid-column:1/-1;text-align:center;padding:30px;color:#64748b;">' +
+          'Belum ada data absensi piket yang sesuai filter.' +
+          '</div>';
+        return;
+      }
+
+      var fullHtml = '';
+      for (var i = 0; i < items.length; i++) {
+        fullHtml += buildLogCardHtml(items[i]);
+      }
+      container.innerHTML = fullHtml;
+    }
+
+    function renderHomeRecentLogs(items) {
+      var container = document.getElementById('homeRecentLogs');
+      if (!container) return;
+
+      if (!items || items.length === 0) {
+        container.innerHTML =
+          '<div class="card" style="grid-column:1/-1;text-align:center;padding:24px;color:#64748b;font-size:0.84rem;">' +
+          'Belum ada pengurus yang melakukan absensi piket hari ini.' +
+          '</div>';
+        return;
+      }
+
+      var fullHtml = '';
+      for (var i = 0; i < items.length; i++) {
+        fullHtml += buildLogCardHtml(items[i]);
+      }
+      container.innerHTML = fullHtml;
+    }
+
+    /**
+     * =========================================================================
+     * PANEL ADMIN BPH MPK & REKAP DATA
+     * =========================================================================
+     */
+    function debouncedAdminFilter() {
+      clearTimeout(adminDebounceTimer);
+      adminDebounceTimer = setTimeout(function() {
+        reloadAdminLogs();
+      }, 380);
+    }
+
+    function reloadAdminLogs() {
+      if (!appState.currentUser || appState.currentUser.roleAkses !== 'BPH_MPK') return;
+      appState.admin.page = 1;
+      appState.admin.items = [];
+      fetchAdminLogsPage(false);
+    }
+
+    function loadMoreAdminLogs() {
+      if (!appState.admin.hasMore) return;
+      appState.admin.page += 1;
+      fetchAdminLogsPage(true);
+    }
+
+    function fetchAdminLogsPage(appendMode) {
+      var params = {
+        page: appState.admin.page,
+        limit: appState.admin.limit,
+        search: String(document.getElementById('adminSearchInput').value || '').trim(),
+        tanggal: String(document.getElementById('adminDateInput').value || '').trim(),
+        sekbid: String(document.getElementById('adminSekbidSelect').value || '').trim(),
+        statusLokasi: String(document.getElementById('adminStatusLokasiSelect').value || '').trim(),
+        todayOnly: false
+      };
+
+      var btnMore = document.getElementById('btnAdminLoadMore');
+      if (btnMore && appendMode) {
+        btnMore.disabled = true;
+        btnMore.textContent = 'Memuat...';
+      }
+
+      callBackendApi(
+        'getPiketLogs',
+        params,
+        function(res) {
+          if (btnMore) {
+            btnMore.disabled = false;
+            btnMore.textContent = 'Muat Lebih Banyak Data';
+          }
+          if (res && res.__previewMode) {
+            renderAdminLogsUI([]);
+            return;
+          }
+          if (res && res.success) {
+            var newItems = res.data || [];
+            if (appendMode) {
+              appState.admin.items = appState.admin.items.concat(newItems);
+            } else {
+              appState.admin.items = newItems;
+            }
+            appState.admin.hasMore = Boolean(res.pagination && res.pagination.hasMore);
+
+            if (res.stats) {
+              document.getElementById('adminStatToday').textContent = res.stats.totalHariIni || 0;
+              document.getElementById('adminStatInArea').textContent = res.stats.dalamAreaCount || 0;
+              document.getElementById('adminStatOutArea').textContent = res.stats.luarAreaCount || 0;
+            }
+
+            renderAdminLogsUI(appState.admin.items);
+            var moreWrap = document.getElementById('adminLoadMoreWrap');
+            if (moreWrap) {
+              moreWrap.style.display = appState.admin.hasMore ? 'block' : 'none';
+            }
+          }
+        },
+        function(err) {
+          if (btnMore) {
+            btnMore.disabled = false;
+            btnMore.textContent = 'Muat Lebih Banyak Data';
+          }
+          showToast('Gagal memuat rekap admin: ' + err.message, true);
+        }
+      );
+    }
+
+    function renderAdminLogsUI(items) {
+      var tbody = document.getElementById('adminTableBody');
+      var mobileWrap = document.getElementById('adminMobileCards');
+      if (!tbody || !mobileWrap) return;
+
+      if (!items || items.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:28px;color:#64748b;">Tidak ada data rekap piket ditemukan.</td></tr>';
+        mobileWrap.innerHTML = '<div class="card" style="text-align:center;padding:26px;color:#64748b;">Tidak ada data rekap piket ditemukan.</div>';
+        return;
+      }
+
+      var tableHtml = '';
+      var cardsHtml = '';
+
+      for (var i = 0; i < items.length; i++) {
+        var item = items[i];
+        var inArea = item.statusLokasi === 'Dalam Area Sekolah';
+        var badgeClass = inArea ? 'badge-success' : 'badge-danger';
+        var mapsUrl = 'https://maps.google.com/?q=' + encodeURIComponent(item.latitude + ',' + item.longitude);
+
+        tableHtml += '<tr>';
+        tableHtml += '  <td><strong style="color:#4c528a;">' + escapeHtml(item.idPiket) + '</strong><br><span style="font-size:0.76rem;color:#64748b;">' + escapeHtml(item.waktuServer) + '</span></td>';
+        tableHtml += '  <td><strong>' + escapeHtml(item.namaPengurus) + '</strong> (' + escapeHtml(item.kelas) + ')<br><span style="font-size:0.76rem;color:#64748b;">' + escapeHtml(item.sekbidKomisi) + '</span></td>';
+        tableHtml += '  <td><span class="badge-pill ' + badgeClass + '">' + escapeHtml(item.statusLokasi) + '</span><br><span style="font-size:0.75rem;color:#64748b;">Jarak: ' + escapeHtml(item.jarakMeter) + ' m</span></td>';
+        tableHtml += '  <td style="max-width:290px;font-size:0.81rem;color:#334155;">' + escapeHtml(item.laporanSituasi) + '</td>';
+        tableHtml += '  <td style="white-space:nowrap;">';
+        tableHtml += '    <button type="button" class="btn btn-outline btn-sm" onclick="openPhotoModal(\'' + escapeAttr(item.namaPengurus) + '\', \'' + escapeAttr(item.waktuServer) + '\', \'' + escapeAttr(item.linkFotoDrive) + '\')">Foto</button> ';
+        tableHtml += '    <a href="' + mapsUrl + '" target="_blank" rel="noopener noreferrer" class="btn btn-indigo btn-sm" style="text-decoration:none;">Maps</a>';
+        tableHtml += '  </td>';
+        tableHtml += '</tr>';
+
+        cardsHtml += buildLogCardHtml(item);
+      }
+
+      tbody.innerHTML = tableHtml;
+      mobileWrap.innerHTML = cardsHtml;
+    }
+
+    /**
+     * Unduh Rekap Laporan ke Format CSV / Excel (Khusus BPH MPK)
+     */
+    function handleExportCsv() {
+      if (!appState.currentUser || appState.currentUser.roleAkses !== 'BPH_MPK') return;
+
+      var params = {
+        search: String(document.getElementById('adminSearchInput').value || '').trim(),
+        tanggal: String(document.getElementById('adminDateInput').value || '').trim(),
+        sekbid: String(document.getElementById('adminSekbidSelect').value || '').trim(),
+        statusLokasi: String(document.getElementById('adminStatusLokasiSelect').value || '').trim()
+      };
+
+      var btn = document.getElementById('btnExportCsv');
+      btn.disabled = true;
+      btn.textContent = 'Menyiapkan CSV...';
+
+      callBackendApi(
+        'exportPiketCsv',
+        { sessionUser: appState.currentUser, params: params },
+        function(res) {
+          btn.disabled = false;
+          btn.textContent = 'Unduh CSV / Excel';
+
+          if (res && res.__previewMode) {
+            showToast('Fitur ekspor CSV aktif setelah terhubung ke Google Sheets.', false);
+            return;
+          }
+
+          if (res && res.success) {
+            var blob = new Blob([res.csvContent], { type: 'text/csv;charset=utf-8;' });
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = res.filename || 'Rekap_SiPiket_MAN19.csv';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('File rekap CSV berhasil diunduh!', false);
+          } else {
+            showToast((res && res.message) || 'Gagal mengunduh CSV.', true);
+          }
+        },
+        function(err) {
+          btn.disabled = false;
+          btn.textContent = 'Unduh CSV / Excel';
+          showToast('Gagal ekspor CSV: ' + err.message, true);
+        }
+      );
+    }
+
+    /**
+     * =========================================================================
+     * MODALS (PHOTO PROOF & SCHOOL LOCATION SETTINGS)
+     * =========================================================================
+     */
+    function openPhotoModal(nama, waktu, driveUrl) {
+      var modal = document.getElementById('photoModal');
+      document.getElementById('photoModalTitle').textContent = 'Bukti Piket - ' + nama;
+      document.getElementById('photoModalMeta').textContent = 'Waktu tercatat: ' + waktu;
+      document.getElementById('photoModalDriveLink').href = driveUrl || '#';
+
+      var imgEl = document.getElementById('photoModalImg');
+      var match = String(driveUrl || '').match(/\/d\/([a-zA-Z0-9_-]+)/);
+      if (match && match[1]) {
+        imgEl.src = 'https://drive.google.com/thumbnail?id=' + match[1] + '&sz=w900';
+      } else {
+        imgEl.src = driveUrl || '';
+      }
+
+      modal.classList.add('open');
+    }
+
+    function closePhotoModal(e) {
+      if (!e || e.target.id === 'photoModal') {
+        document.getElementById('photoModal').classList.remove('open');
+      }
+    }
+
+    function openSettingsModal() {
+      document.getElementById('setNamaSekolah').value = appState.config.namaSekolah;
+      document.getElementById('setLatSekolah').value = appState.config.latSekolah;
+      document.getElementById('setLngSekolah').value = appState.config.lngSekolah;
+      document.getElementById('setRadiusMaksimal').value = appState.config.radiusMaksimal;
+      document.getElementById('settingsModal').classList.add('open');
+    }
+
+    function closeSettingsModal(e) {
+      if (!e || e.target.id === 'settingsModal') {
+        document.getElementById('settingsModal').classList.remove('open');
+      }
+    }
+
+    function useCurrentGpsForSchool() {
+      if (appState.gps.lat === null || appState.gps.lng === null) {
+        showToast('Titik GPS belum terkunci. Pastikan GPS perangkat aktif.', true);
+        refreshGpsLocation(true);
+        return;
+      }
+      document.getElementById('setLatSekolah').value = appState.gps.lat.toFixed(6);
+      document.getElementById('setLngSekolah').value = appState.gps.lng.toFixed(6);
+      showToast('Koordinat perangkat saat ini dimasukkan ke form.', false);
+    }
+
+    function saveSchoolSettings() {
+      if (!appState.currentUser || appState.currentUser.roleAkses !== 'BPH_MPK') return;
+
+      var newSettings = {
+        namaSekolah: String(document.getElementById('setNamaSekolah').value || '').trim(),
+        latSekolah: String(document.getElementById('setLatSekolah').value || '').trim(),
+        lngSekolah: String(document.getElementById('setLngSekolah').value || '').trim(),
+        radiusMaksimal: String(document.getElementById('setRadiusMaksimal').value || '150').trim()
+      };
+
+      var btn = document.getElementById('btnSaveSettings');
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+
+      callBackendApi(
+        'updateSchoolSettings',
+        { sessionUser: appState.currentUser, newSettings: newSettings },
+        function(res) {
+          btn.disabled = false;
+          btn.textContent = 'Simpan Pengaturan Lokasi';
+          if (res && res.__previewMode) {
+            closeSettingsModal();
+            return;
+          }
+          if (res && res.success) {
+            appState.config.namaSekolah = newSettings.namaSekolah;
+            appState.config.latSekolah = parseFloat(newSettings.latSekolah);
+            appState.config.lngSekolah = parseFloat(newSettings.lngSekolah);
+            appState.config.radiusMaksimal = parseInt(newSettings.radiusMaksimal, 10);
+
+            document.getElementById('headerSchoolName').textContent = appState.config.namaSekolah;
+            document.getElementById('formMaxRadiusText').textContent = appState.config.radiusMaksimal + ' meter';
+            recalculateGpsStatus();
+            closeSettingsModal();
+            showToast(res.message, false);
+          } else {
+            showToast((res && res.message) || 'Gagal menyimpan pengaturan.', true);
+          }
+        },
+        function(err) {
+          btn.disabled = false;
+          btn.textContent = 'Simpan Pengaturan Lokasi';
+          showToast('Error: ' + err.message, true);
+        }
+      );
+    }
+
+    /**
+     * Helper Escape HTML & Attribute untuk keamanan XSS & kebersihan sintaks
+     */
+    function escapeHtml(str) {
+      return String(str === null || str === undefined ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeAttr(str) {
+      return String(str === null || str === undefined ? '' : str)
+        .replace(/\\/g, '\\\\')
+        .replace(/'/g, "\\'")
+        .replace(/"/g, '&quot;');
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+{
+"name": "SiPiket - OSIS & MPK MAN 19 Jakarta",
+"short_name": "SiPiket",
+"description": "Aplikasi Absensi Anti-Curang & Laporan Piket Harian Pengurus OSIS & MPK MAN 19 Jakarta.",
+"start_url": "./index.html",
+"scope": "./",
+"display": "standalone",
+"orientation": "portrait",
+"background_color": "#4eb0a5",
+"theme_color": "#4eb0a5",
+"categories": ["education", "productivity"],
+"icons": [
+{
+"src": "./icon.svg",
+"sizes": "192x192",
+"type": "image/svg+xml",
+"purpose": "any"
+},
+{
+"src": "./icon.svg",
+"sizes": "512x512",
+"type": "image/svg+xml",
+"purpose": "any maskable"
+}
+]
+}
