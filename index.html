@@ -3,6 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#4eb0a5">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="SiPiket">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="apple-touch-icon" href="./icon.svg">
   <title>SiPiket - Absensi &amp; Laporan Piket OSIS MAN 19 Jakarta</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1629,7 +1637,7 @@
      * Tempelkan URL Web App dari Google Apps Script (berakhiran /exec) di bawah ini.
      * =========================================================================
      */
-    var GAS_WEB_APP_URL = 'PASTE_URL_WEB_APP_GAS_ANDA_DI_SINI';
+    var GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzOSUo9tMTOu1Zip883evfHujaA7d4UccFVZF9DVuEwncq5BwIJ4kkVnhrmxgMPImLn/exec';
 
     /**
      * =========================================================================
@@ -1748,10 +1756,22 @@
     }
 
     document.addEventListener('DOMContentLoaded', function() {
+      registerPwaServiceWorker();
       startLiveClock();
       loadInitialAppData();
       restoreSavedUserSession();
     });
+
+    /**
+     * Registrasi Service Worker untuk memenuhi standar PWA & PWABuilder
+     */
+    function registerPwaServiceWorker() {
+      if ('serviceWorker' in navigator && window.location.protocol.indexOf('http') === 0) {
+        navigator.serviceWorker.register('./sw.js').catch(function() {
+          // Abaikan jika dijalankan di lingkungan preview non-root
+        });
+      }
+    }
 
     // Tutup dropdown autocomplete nama jika klik di luar
     document.addEventListener('click', function(e) {
