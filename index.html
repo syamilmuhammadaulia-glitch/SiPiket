@@ -9,8 +9,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="SiPiket">
   <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
   <link rel="icon" type="image/svg+xml" href="./icon.svg">
-  <link rel="apple-touch-icon" href="./icon.svg">
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png">
   <title>SiPiket - Absensi &amp; Laporan Piket OSIS MAN 19 Jakarta</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1630,6 +1631,28 @@
     </div>
   </div>
 
+  <!-- Custom Modal: Generator Aset PNG Wajib PWABuilder (Aktif lewat ?export-pwa=1) -->
+  <div id="pwaAssetExportModal" class="modal-backdrop">
+    <div class="modal-card" style="max-width:460px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 style="font-size:1.05rem;font-weight:800;color:#1e293b;">Generator Aset PNG PWABuilder</h3>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closePwaExportModal()">Tutup</button>
+      </div>
+      <p style="font-size:0.81rem;color:#64748b;margin-bottom:14px;">
+        Unduh keempat file PNG standar PWABuilder di bawah ini, lalu unggah ke folder utama (root) repository GitHub Anda agar otomatis ter-deploy ke Vercel.
+      </p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+        <button type="button" class="btn btn-outline btn-sm" onclick="downloadSinglePwaPng('icon-192')">1. icon-192.png</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="downloadSinglePwaPng('icon-512')">2. icon-512.png</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="downloadSinglePwaPng('screenshot-mobile')">3. screenshot-mobile.png</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="downloadSinglePwaPng('screenshot-desktop')">4. screenshot-desktop.png</button>
+      </div>
+      <button type="button" class="btn btn-primary btn-block" onclick="downloadAllPwaPngAssets()">
+        Unduh Semua 4 File PNG Sekaligus
+      </button>
+    </div>
+  </div>
+
   <script>
     /**
      * =========================================================================
@@ -1760,6 +1783,7 @@
       startLiveClock();
       loadInitialAppData();
       restoreSavedUserSession();
+      checkPwaExportQueryParam();
     });
 
     /**
@@ -2958,6 +2982,187 @@
         .replace(/\\/g, '\\\\')
         .replace(/'/g, "\\'")
         .replace(/"/g, '&quot;');
+    }
+
+    /**
+     * =========================================================================
+     * GENERATOR ASET PNG OTOMATIS UNTUK SYARAT PWABUILDER (?export-pwa=1)
+     * =========================================================================
+     */
+    function checkPwaExportQueryParam() {
+      try {
+        if (window.location.search && window.location.search.indexOf('export-pwa=1') !== -1) {
+          var modal = document.getElementById('pwaAssetExportModal');
+          if (modal) modal.classList.add('open');
+        }
+      } catch (e) {}
+    }
+
+    function closePwaExportModal() {
+      var modal = document.getElementById('pwaAssetExportModal');
+      if (modal) modal.classList.remove('open');
+    }
+
+    function downloadAllPwaPngAssets() {
+      var list = ['icon-192', 'icon-512', 'screenshot-mobile', 'screenshot-desktop'];
+      for (var i = 0; i < list.length; i++) {
+        (function(itemKey, delayMs) {
+          setTimeout(function() {
+            downloadSinglePwaPng(itemKey);
+          }, delayMs);
+        })(list[i], i * 450);
+      }
+      showToast('Mengunduh 4 file PNG untuk GitHub/Vercel...', false);
+    }
+
+    function drawRoundRectPath(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function drawShieldCheckIcon(ctx, cx, cy, scale) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(scale, scale);
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 24;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      ctx.beginPath();
+      ctx.moveTo(0, 130);
+      ctx.bezierCurveTo(105, 78, 105, 18, 105, -88);
+      ctx.lineTo(0, -130);
+      ctx.lineTo(-105, -88);
+      ctx.bezierCurveTo(-105, 18, -105, 78, 0, 130);
+      ctx.closePath();
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(-42, 2);
+      ctx.lineTo(-12, 32);
+      ctx.lineTo(48, -28);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function downloadSinglePwaPng(assetKey) {
+      var canvas = document.createElement('canvas');
+      var ctx = canvas.getContext('2d');
+      var filename = assetKey + '.png';
+
+      if (assetKey === 'icon-192' || assetKey === 'icon-512') {
+        var size = assetKey === 'icon-192' ? 192 : 512;
+        canvas.width = size;
+        canvas.height = size;
+
+        var grad = ctx.createLinearGradient(0, 0, size, size);
+        grad.addColorStop(0, '#4eb0a5');
+        grad.addColorStop(0.55, '#5695a7');
+        grad.addColorStop(1, '#4f799e');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, size, size);
+
+        drawShieldCheckIcon(ctx, size / 2, size / 2, size / 430);
+      } else if (assetKey === 'screenshot-mobile') {
+        canvas.width = 540;
+        canvas.height = 960;
+
+        ctx.fillStyle = '#f4f7f9';
+        ctx.fillRect(0, 0, 540, 960);
+
+        var topGrad = ctx.createLinearGradient(0, 0, 540, 180);
+        topGrad.addColorStop(0, '#4eb0a5');
+        topGrad.addColorStop(1, '#4f799e');
+        ctx.fillStyle = topGrad;
+        drawRoundRectPath(ctx, 0, 0, 540, 165, 28);
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 28px sans-serif';
+        ctx.fillText('SiPiket MAN 19 Jakarta', 32, 74);
+        ctx.font = '16px sans-serif';
+        ctx.fillText('Absensi Kamera Langsung & Validasi GPS', 32, 106);
+
+        ctx.fillStyle = '#4c528a';
+        drawRoundRectPath(ctx, 28, 195, 484, 130, 20);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 22px sans-serif';
+        ctx.fillText('Halo, Pengurus OSIS & MPK!', 52, 248);
+        ctx.font = '15px sans-serif';
+        ctx.fillText('Periode 2026/2027 • Siap Piket Harian', 52, 280);
+
+        ctx.fillStyle = '#ffffff';
+        drawRoundRectPath(ctx, 28, 350, 484, 240, 20);
+        ctx.fill();
+        ctx.fillStyle = '#3b968c';
+        ctx.font = 'bold 19px sans-serif';
+        ctx.fillText('Validasi Lokasi GPS Real-Time', 52, 398);
+        ctx.fillStyle = '#1e293b';
+        ctx.font = '16px sans-serif';
+        ctx.fillText('Status: Dalam Area Sekolah (MAN 19 Jakarta)', 52, 438);
+        ctx.fillText('Kamera Langsung: Aktif (Anti-Galeri)', 52, 474);
+        ctx.fillText('Stempel Waktu: Otomatis Server WIB', 52, 510);
+      } else if (assetKey === 'screenshot-desktop') {
+        canvas.width = 1280;
+        canvas.height = 720;
+
+        ctx.fillStyle = '#f4f7f9';
+        ctx.fillRect(0, 0, 1280, 720);
+
+        var navGrad = ctx.createLinearGradient(0, 0, 1280, 0);
+        navGrad.addColorStop(0, '#4eb0a5');
+        navGrad.addColorStop(1, '#4f799e');
+        ctx.fillStyle = navGrad;
+        ctx.fillRect(0, 0, 1280, 84);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 26px sans-serif';
+        ctx.fillText('SiPiket — OSIS & MPK MAN 19 Jakarta', 48, 52);
+
+        ctx.fillStyle = '#4c528a';
+        drawRoundRectPath(ctx, 48, 118, 1184, 124, 20);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 24px sans-serif';
+        ctx.fillText('Sistem Piket Harian Anti-Curang & Panel Rekap BPH MPK', 82, 174);
+        ctx.font = '16px sans-serif';
+        ctx.fillText('Live Camera • Kunci Koordinat GPS • Stempel Waktu Server • Ekspor CSV/Excel', 82, 208);
+
+        ctx.fillStyle = '#ffffff';
+        drawRoundRectPath(ctx, 48, 272, 574, 380, 20);
+        ctx.fill();
+        ctx.fillStyle = '#1e293b';
+        ctx.font = 'bold 20px sans-serif';
+        ctx.fillText('1. Absensi Kamera Langsung & GPS', 80, 322);
+        ctx.fillStyle = '#64748b';
+        ctx.font = '16px sans-serif';
+        ctx.fillText('Verifikasi kehadiran real-time di area MAN 19 Jakarta.', 80, 358);
+
+        ctx.fillStyle = '#ffffff';
+        drawRoundRectPath(ctx, 658, 272, 574, 380, 20);
+        ctx.fill();
+        ctx.fillStyle = '#1e293b';
+        ctx.font = 'bold 20px sans-serif';
+        ctx.fillText('2. Rekap Laporan & Monitoring BPH MPK', 690, 322);
+        ctx.fillStyle = '#64748b';
+        ctx.font = '16px sans-serif';
+        ctx.fillText('Cek foto bukti, lokasi Google Maps, dan unduh laporan CSV.', 690, 358);
+      }
+
+      var dataUrl = canvas.toDataURL('image/png');
+      var link = document.createElement('a');
+      link.download = filename;
+      link.href = dataUrl;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
     }
   </script>
 </body>
