@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "app.vercel.sipiket.twa",
+        "sha256_cert_fingerprints": ["2C:F6:6F:FC:A1:08:F7:58:A1:B2:F2:E1:32:2F:FC:A0:EB:53:A2:9A:F0:A5:0C:F5:C8:86:09:F5:CF:C3:88:FE"]
+      }
+    }]
